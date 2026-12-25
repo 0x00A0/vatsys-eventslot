@@ -1,0 +1,10 @@
+{
+  "data_sources": [
+    {
+      "name": "VATCAN",
+      "link": "https://bookings.vatcan.ca/api/event/{event_code}",
+      "cid": "cid",
+      "ctot": "slot"
+    }
+  ]
+}

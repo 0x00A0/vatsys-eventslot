@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- CI overrides this. -->
+    <VatSysDir Condition="'$(VatSysDir)' == ''">C:\Program Files (x86)\vatSys</VatSysDir>
+    <!-- A vatSys DLL wants a newer Newtonsoft.Json. We use the one vatSys ships. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+  </PropertyGroup>
+
+  <!-- Compile only. Don't ship vatSys files. -->
+  <ItemGroup>
+    <Reference Include="vatSys">
+      <HintPath>$(VatSysDir)\bin\vatSys.exe</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VATSYSControls">
+      <HintPath>$(VatSysDir)\bin\VATSYSControls.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(VatSysDir)\bin\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="VatsysEventSlot.sources.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- MinVer only sets the major version here, but vatSys shows all of it. -->
+  <Target Name="UseFullVersionNumber" AfterTargets="MinVer">
+    <PropertyGroup>
+      <AssemblyVersion>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch).0</AssemblyVersion>
+      <FileVersion>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch).0</FileVersion>
+    </PropertyGroup>
+  </Target>
+
+</Project>
